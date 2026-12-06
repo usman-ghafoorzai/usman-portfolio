@@ -201,3 +201,28 @@ Final Node 24 quality gate: lint, root typecheck, **183 offline tests** (one opt
 live test skipped), production build and Studio typecheck all passed. The final
 build reproduced the measured asset names and sizes. Whitespace checks passed;
 only this document and the fresh dependency-audit section changed.
+
+## Release artifact check - 2026-12-06
+
+After compatible dependency security updates, Node 24.22.1 and Vite 8.4.1 produced:
+
+| Artifact | Minified bytes | Vite displayed gzip |
+| --- | ---: | ---: |
+| `index-B21fvXUi.js` | 513,900 | 163.03 kB |
+| `TechStackBackground3D-DbkAJ0kJ.js` | 887,453 | 236.26 kB |
+| `browserUpload-BTQyjHMj-C9uw_tQo.js` | 1,574 | 0.83 kB |
+| `stegaEncodeSourceMap-Dj29aWKG-BKolgox2.js` | 3,632 | 1.66 kB |
+
+The initial entry and deferred 3D chunk still exceed the understood 500 kB warning
+threshold. Programmatic output-module inspection confirmed that Three/R3F modules
+occur only in the one decorative chunk, reached by a dynamic entry import. The
+existing `React.lazy`, viewport activation and disable-flag source gates are
+unchanged. Enabled and disabled local production builds both compiled successfully.
+An emitted lazy chunk alone does not establish that the browser requested it.
+
+This is a fresh local artifact check, not a repeat of the September source-map
+attribution experiment, and not evidence of improved latency or Web Vitals. The
+deployed CMS candidate fails bootstrap because its origin is absent from Sanity
+CORS; local browser automation also timed out. Current candidate browser activation
+timing and disabled-3D runtime behavior remain unverified. Earlier browser and
+attribution measurements above retain their original dates and scope.

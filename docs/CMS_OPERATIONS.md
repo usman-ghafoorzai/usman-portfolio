@@ -99,8 +99,10 @@ try {
 }
 ```
 
-In GitHub Actions, select **Sanity live health** and **Run workflow** for a manual
-check. The separate workflow also runs weekly on Monday at 08:17 UTC. It uses
+Once `sanity-live.yml` is integrated into the default branch, select **Sanity live
+health** and **Run workflow** in GitHub Actions for a manual check. The separate
+workflow is configured to run weekly on Monday at 08:17 UTC; scheduled execution
+requires the file on the default branch and an enabled workflow. It uses
 public configuration, read-only repository permissions, and no Sanity/Vercel token
 or Studio authentication. It never imports, patches, or deletes content.
 
@@ -125,6 +127,44 @@ Production release, ensure the **exact production origin** (scheme, host, and po
 where applicable) exists. Manage Preview origins deliberately; do not add broad
 `*.vercel.app` access as a shortcut. Credentials remain disabled for public portfolio
 reads. Node/CLI success does not establish browser CORS success.
+
+## Release readiness review - 2026-12-06
+
+Read-only inspection of the signed-in Vercel and Sanity dashboards established:
+
+| Item | Status | Evidence / next action |
+| --- | --- | --- |
+| Production URL | PASS | `https://usmanghafoorzai.no` |
+| Production source | REQUIRES APPROVAL | Vercel tracks `main`, deployed at `5a8b5f4` (August 20). Merging the CMS PR into GitHub default `dev` will not update this Production deployment. Approve a release path before changing the production branch or promoting/deploying a release. |
+| Public variables | BLOCKED | `VITE_SANITY_PROJECT_ID` and `VITE_SANITY_DATASET` both exist as Config values for Production and Preview, updated September 24. Stored-value reveal requires owner passkey verification. Verify `19bhyjyc` / `production` for each environment; existence alone does not establish correctness. |
+| Build-time environment | REQUIRES APPROVAL | Any changed `VITE_*` value requires a new build/deployment. Production predates the recorded variable updates and CMS code, so a new approved CMS deployment is required. |
+| Current CMS Preview | FAIL | Latest reviewed deployment `BzGG4zqjdR84BhCUhizuWYQVYb27`, source `f3c52b7`, displays the accessible fatal bootstrap state. Both its immutable origin and stable branch alias receive Sanity HTTP 403 with no allow-origin header. |
+| Live content boundary | PASS | Anonymous published direct-API parity passes with one shared fetch and cached slug lookups. This does not resolve browser CORS. |
+| Scheduled health | BLOCKED | `sanity-live.yml` is absent from default branch `dev` and has no registered workflow/run at review time. Include it through the CMS PR; after approved merge, confirm enabled state and run it manually. |
+
+### Exact proposed CORS changes (not applied)
+
+All additions below use **credentials disabled**. These changes require explicit
+owner approval before execution:
+
+| Action | Exact origin | Reason |
+| --- | --- | --- |
+| Add | `https://usmanghafoorzai.no` | Actual Production origin; currently missing. |
+| Add | `https://usman-ghafoorzai-git-feat-cms-in-4cfd1b-usmangha-8980s-projects.vercel.app` | Stable CMS branch Preview alias; currently missing. Verify the final candidate here after approval. |
+| Delete | `https://usman-ghafoorzai-a4f0q1ws0-usmangha-8980s-projects.vercel.app` | The allowlisted deployment returns HTTP 410 Gone, explicitly removed by Vercel retention policy. |
+
+The existing `http://localhost:3333` origin permits credentials for authenticated
+Studio use; retain it. It is not a public frontend read origin. No wildcard origins
+or managed Studio origins were present. The latest immutable Preview origin
+`https://usman-ghafoorzai-fe78stcu5-usmangha-8980s-projects.vercel.app` is also missing;
+prefer the stable branch alias above instead of accumulating disposable origins.
+Do not add further domains without verifying their actual role.
+
+After the approved changes, complete the candidate desktop/mobile browser matrix
+in [Quality](QUALITY.md), verify the final Preview commit, then request approval
+for merge and a concrete Production release. Do not infer Production CMS success
+from the currently live pre-CMS site. No production deployment, environment edit,
+CORS mutation, or published content mutation was performed during this review.
 
 After release, review temporary Preview origins and retain only origins actually
 required. Production CORS review/cleanup belongs to the final Phase 2.8 release

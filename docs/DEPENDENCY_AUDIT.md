@@ -251,3 +251,89 @@ being rewritten as current results.
 After both clean installs, Node 24 lint, root typecheck, **183 offline tests** (one
 live test skipped), build and Studio typecheck passed. `git diff --check` passed;
 only the performance and dependency-audit documentation is modified.
+
+## Release dependency review - 2026-12-06
+
+The September evidence above is historical. A fresh Node 24.22.1 / npm 11.6.2
+clean install and audit of `f3c52b7` reported **16 affected root packages: 1 critical,
+4 high, 11 moderate**. The critical finding included the subsequently published
+[cross-spawn Windows command-injection advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m);
+[the later fix boundary](https://github.com/advisories/GHSA-w3gc-668g-rf8f) also applies.
+The initial Studio audit reported **26 affected packages: 11 high, 15 moderate**.
+These are affected-package counts, including inherited dependency findings, not
+counts of independent exploits or proof that each vulnerable path is reachable.
+
+### Compatible remediation performed
+
+Dependency remediation commit: `57ca4311397e58d36cb0b78c1758d51067a8d074`.
+
+Applied lockfile security updates within existing direct dependency ranges, without
+`--force`, overrides, downgrades, new direct dependencies, or architecture changes.
+The existing exact root `typescript-eslint` pin was moved from 8.70.0 to compatible
+minor 8.74.0 to permit its security fixes. Notable resolved root versions are:
+
+| Package | Before | After |
+| --- | --- | --- |
+| cross-spawn | 7.0.6 | 7.1.2 |
+| eslint | 10.4.0 | 10.16.0 |
+| typescript-eslint | 8.70.0 | 8.74.0 |
+| vite | 8.0.16 | 8.4.1 |
+| vitest | 4.1.11 | 4.1.12 |
+| get-it's undici | 7.29.1 | 7.30.5 |
+| root undici | 8.10.2 | 8.14.1 |
+| source-map-js | 1.2.1 | 1.3.0 |
+| zod | 4.4.3 | 4.6.7 |
+
+Zod is an existing transitive tooling dependency; application CMS validation remains
+Valibot. Root application direct dependencies and their architecture are unchanged.
+Vite's compatible update also updates Rolldown and its platform bindings. npm 11's
+first lock-only resolution omitted optional WASM entries, detected by failed
+`npm ci`; npm 10.9.2 repaired complete optional metadata in an isolated directory.
+The final Node 24 / npm 11 clean install succeeds and retains non-Windows bindings.
+
+The independent Studio moved Sanity **6.15.0 -> 6.27.0** and CLI **8.12.0 -> 8.39.1**
+within its existing ranges. Its schemas, configuration, structure and manifest were
+not edited. The extra schema validation caught React 19.3.1 / React DOM 19.3.0
+version skew in the updated tree; updating both together aligned them at 19.3.1.
+The corrected clean install, typecheck and schema validation (zero errors/warnings)
+passed. Two compatible audit-fix passes were attempted; the remaining findings
+are recorded below rather than hidden by a forced dependency resolution.
+
+### Final results and residual Studio risk
+
+| Check | Status | Result |
+| --- | --- | --- |
+| Root clean `npm ci` | PASS | 279 packages added, 280 audited; zero vulnerabilities reported. |
+| Root full audit | PASS | Zero reported vulnerabilities after remediation. |
+| Root `npm audit --omit=dev --json` | PASS | Zero reported vulnerabilities. Scope does not equal browser reachability. |
+| Root lint / types / tests / build | PASS | 183 offline tests, one deliberate live skip; understood bundle warnings remain. |
+| Read-only live Sanity parity | PASS | One live test passes after root updates, preserving validation, mapping, one shared fetch and cached slug semantics. |
+| Studio clean `npm ci --no-audit --foreground-scripts` | PASS | 924 packages added; UUID 10 deprecation warning remains. Audit performed separately. |
+| Studio typecheck | PASS | Exit 0 after updated clean install. |
+| Studio schema validation | PASS | Zero errors, zero warnings after React version alignment. |
+| Studio final `npm audit --json` | FAIL | **22 affected packages: 10 high, 12 moderate**, zero critical/low/info. |
+
+The residual leaf chains in the resolved Studio lockfile are:
+
+| Chain | Constraint preventing the recorded compatible fixes |
+| --- | --- |
+| CLI -> @vercel/frameworks 3.29.0 -> js-yaml / smol-toml | Exact `js-yaml: 3.13.1` and `smol-toml: 1.5.2` pins. |
+| Oclif core 4.14.0 -> minimatch | `^10.2.5`; the remaining advisory's patched line is outside major 10. |
+| CLI -> skills 1.10.1 -> tar | `^7.5.22`; remaining advisories cover the available resolved 7.x line. |
+| Federation dts-plugin 2.9.4 -> ws | Exact `8.21.3` pin. |
+
+Inherited findings also flag Sanity, CLI and related Oclif/federation packages.
+The final audit's links and dependency paths, not the aggregate number alone,
+identify the remaining YAML/TOML resource/prototype hazards, archive extraction
+hazards, glob handling and WebSocket buffering risk. npm still suggests audit fix,
+but a repeated compatible pass did not resolve these constraints. This review
+does not claim an exhaustive upstream upgrade experiment or proven exploitability.
+Follow the upstream pins and review a targeted remediation when compatible parents
+permit it; any deliberate override or broader upgrade needs separate validation.
+
+Studio/CLI dependencies are isolated from the deployed portfolio bundle, but that
+separation does not remediate developer/CI tooling risk. Keep the PR in draft while
+this residual risk and the release blockers in [Quality](QUALITY.md) are reviewed.
+Raw audit reports and temporary investigation builds remain ignored under
+`studio/.sanity/release-review/`; no credentials, generated bundles or exports are
+committed. No published data, CORS or Production setting was changed.

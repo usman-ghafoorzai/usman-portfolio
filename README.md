@@ -37,6 +37,13 @@ This portfolio presents my developer profile through interactive, project-based 
 
 Phase 1 Engineering Foundation and Phase 2.6 live CMS parity verification are complete. Phase 2.7 selects published Sanity content and was verified in a real Vercel Preview browser. Final Production release verification remains separate.
 
+The 2026-12-06 release review passed the local quality gate and live semantic parity.
+Release remains blocked by deployment configuration/CORS checks: Vercel Production
+still tracks `main`, while the integration target is `dev`, and the current CMS
+Preview origin is not allowed by Sanity. See the dated results in
+[Quality](docs/QUALITY.md#release-readiness-review---2026-12-06) and the exact
+[release actions](docs/CMS_OPERATIONS.md#release-readiness-review---2026-12-06).
+
 `src/main.tsx` is the composition root: its small bootstrap helper validates configuration and creates the published Sanity client and gateway. It calls `loadPortfolioContent(gateway)` and passes the resulting `PortfolioContent` snapshot to `PortfolioContentProvider` before rendering the UI. Feature components consume that snapshot through `usePortfolioContent`. CMS failures remain bootstrap failures; there is no automatic local fallback.
 
 - `src/domain`: Readonly portfolio contracts independent of React and content sources.
@@ -80,7 +87,7 @@ The quality commands are unchanged. Normal tests run offline; live Sanity parity
 
 At the Phase 1 handoff, npm audit reported **0 known vulnerabilities**; this is a point-in-time result documented in [Dependency audit](docs/DEPENDENCY_AUDIT.md).
 
-The Phase 2.7 production build emits an approximately **514 kB** minified JavaScript entry with the Sanity client. The approximately **891 kB** decorative 3D chunk loads after TechStack viewport activation. Both exceed Vite's 500 kB warning threshold; this source switch does not change chunking. See [Performance](docs/PERFORMANCE.md) for the earlier foundation measurements and verification.
+The 2026-12-06 production build emits an approximately **514 kB** minified JavaScript entry with the Sanity client and an approximately **887 kB** deferred decorative 3D chunk. Both exceed Vite's 500 kB warning threshold. See [Performance](docs/PERFORMANCE.md) for the dated artifact measurements and their limits.
 
 ## Links
 

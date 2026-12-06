@@ -6,8 +6,8 @@ Before switching content sources, verify that the real published Content Lake pr
 the same domain content as the local gateway. Offline adapter tests cannot establish
 that imported documents, resolved references, and live query projections agree with
 the current local fixtures. This ADR defines the procedure and acceptance criteria;
-it does not record a successful live verification. The production source switch
-remains deferred until parity passes and is separately authorized.
+the initial decision preceded successful live verification. Phase 2.6 subsequently
+passed and the separately authorized source switch is recorded in [ADR 013](013-switch-production-content-source-to-sanity.md).
 
 The opt-in Vitest test exercises the existing path:
 
@@ -28,8 +28,8 @@ readable even in a public dataset. The storage-ID correction is
 `capability-<stableId>` for the seven documents and their reference targets; domain
 stableIds, taxonomy, and semantic comparison remain unchanged. Artifact regeneration,
 validation, backup, import, verification, and cleanup of the old dotted-ID documents
-are separate reviewed steps. Live semantic parity has not passed, and the production
-source switch remains deferred.
+were separate reviewed steps. This paragraph records the initial blocker, which
+was resolved before Phase 2.6 acceptance; it is not the current release status.
 
 ## Read configuration and safety
 
@@ -91,4 +91,16 @@ try {
 A zero exit status and `LIVE PARITY PASSED` are required. Transport, validation,
 count, cache, or semantic failures block acceptance; investigate them without
 sorting away additional differences or modifying Content Lake as part of this check.
-Record the actual run result separately. `src/main.tsx` continues to use the local gateway.
+Record the actual run result separately. At the original decision, `src/main.tsx`
+still selected the local gateway; ADR 013 subsequently selected Sanity.
+
+## Release review verification - 2026-12-06
+
+The existing read-only test passed again against project `19bhyjyc`, dataset
+`production`, on Node 24.22.1, both before and after the root security dependency
+updates. Its assertions verified all expected counts (1 profile, 1 siteContent,
+7 projects, 4 experiences, 49 technologies, 7 capability areas), exact mapped
+semantic parity, one shared fetch, an existing project slug, and a missing slug.
+No content or settings were changed. This establishes content-boundary health;
+the separate deployed browser check failed because the current Preview origin
+is not in Sanity CORS. See [Quality](../QUALITY.md) for the release status.

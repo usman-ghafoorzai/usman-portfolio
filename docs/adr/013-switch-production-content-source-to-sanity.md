@@ -56,3 +56,13 @@ The fail-fast decision remains unchanged. Bootstrap now renders a static, access
 fatal content-loading message without the provider when loading fails, while logging
 the original error. It does not reveal technical details or fall back to local data.
 See [CMS operations](../CMS_OPERATIONS.md) for the operational handoff.
+
+## Release review boundary - 2026-12-06
+
+Fresh anonymous live parity passed without changing this decision. Current deployed
+CMS Preview verification failed because its origin is absent from Sanity CORS;
+the earlier successful Preview remains historical evidence. Vercel Production
+still serves pre-CMS `main` at `5a8b5f4`. See the dated [quality review](../QUALITY.md)
+and [operations release actions](../CMS_OPERATIONS.md) for the exact unapproved
+configuration changes and outstanding browser checks. No Production release or
+settings/content mutation is implied by the source decision or this review.
