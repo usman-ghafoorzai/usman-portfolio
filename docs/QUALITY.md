@@ -10,7 +10,7 @@ fresh Windows/Linux verification completed on December 14. See
 | --- | --- | --- |
 | Root and Studio dependency verification | PASS | Fresh clean installs, complete tree checks and full audits passed on Windows and Linux with Node 24. Both full audits reported zero vulnerabilities; the root production-only audit also passed. |
 | Updated regression suite | PASS | 191 tests passed on Windows and Linux: the original 183 plus eight dependency-verification tests. One opt-in live test deliberately skipped; read-only live parity passed separately. |
-| Authenticated Studio editing/publishing | BLOCKED | Local Studio renders its sign-in screen. An authenticated editor check and an approved isolated publish test remain; published production content must not be changed for verification. |
+| Authenticated Studio editing/publishing | BLOCKED | Provisioning the required private isolated environment is blocked. Studio creation, editing, publishing and authenticated reading remain unverified. No test document was written; the read-only Production snapshot comparison and live parity passed. |
 | Root lint / typecheck / production build | PASS | Fresh Node 24.22.1 runs; understood 500 kB warnings remain. Entry 513,900 bytes; deferred 3D 887,453 bytes. |
 | Root offline suite | PASS | 183 passed, one opt-in live test deliberately skipped. See transient-failure record below. |
 | Read-only live Sanity parity | PASS | One fresh live test passed: anonymous published reads, runtime validation, mapping, expected counts, exact semantics, one fetch and cached existing/missing slug lookups. |

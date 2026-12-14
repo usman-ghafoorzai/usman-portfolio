@@ -16,7 +16,9 @@ Dependency maintenance was completed on 2026-12-14. Fresh full root and Studio
 audits both reported zero vulnerabilities; the root production-only audit also
 passed. Clean installations and complete dependency-tree checks passed on Windows
 and Linux with Node 24. Root regression tests and Studio validation/build passed.
-Authenticated editor and publish verification remain a separate release check.
+These results apply to the CMS candidate. Production release verification remains
+separate. Authenticated editor/publish acceptance is pending a private isolated
+test environment; no test content has been written.
 
 Use `npm run verify:dependencies` from either project directory. It performs a
 clean installation, complete tree verification and full audit; the root command

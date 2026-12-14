@@ -171,6 +171,8 @@ release head against `main`; do not release only the CMS commits. At review,
 1. Complete [quality verification](QUALITY.md) and [dependency maintenance](DEPENDENCY_AUDIT.md).
    Complete authenticated editor/publish verification in an approved isolated test
    environment; do not change published production content for this check.
+   Private test-environment provisioning remains blocked; no lifecycle success is
+   claimed. Read-only Production snapshot comparison and semantic parity passed.
    Obtain approval to merge draft PR #7 (`feat/cms-integration` -> `dev`).
 2. After that approved merge, verify fresh CI on `dev`, confirm its default-branch
    Sanity live workflow is enabled, and run the read-only health check. Inspect the
@@ -184,8 +186,8 @@ release head against `main`; do not release only the CMS commits. At review,
    and Production environment edits remain separately controlled.
 
 No merge, Production deployment, Production environment edit or published content
-mutation was performed. The only external settings mutations were the three
-approved CORS changes. See [Quality](QUALITY.md) for the candidate browser matrix,
+mutation was performed. The previously approved CORS settings were preserved during
+the isolated-verification follow-up. See [Quality](QUALITY.md) for the candidate browser matrix,
 including the local production build with Three.js disabled.
 
 After release, review temporary Preview origins and retain only origins actually
