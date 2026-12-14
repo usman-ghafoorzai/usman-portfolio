@@ -337,3 +337,100 @@ this residual risk and the release blockers in [Quality](QUALITY.md) are reviewe
 Raw audit reports and temporary investigation builds remain ignored under
 `studio/.sanity/release-review/`; no credentials, generated bundles or exports are
 committed. No published data, CORS or Production setting was changed.
+
+## Risk-based follow-up - 2026-12-14
+
+The December 6 investigation subsequently distinguished its 22 affected packages
+from **31 unique advisories (24 high, 7 moderate)**. A fresh December 14 audit of
+the unchanged lockfile found **25 affected packages (8 high, 17 moderate)** and
+**36 unique advisories (26 high, 10 moderate)**. Three CSS-selector advisories and
+two further tar advisories had appeared in the registry data. These snapshots
+must retain their dates; affected-package counts include inherited findings and
+are not counts of independent vulnerabilities or reachable exploit paths.
+
+### New compatible fixes and verification
+
+Commit `8c71dbedf0d3239c5be76acf47599d47831cda40` applies a normal compatible
+lockfile audit fix, without force, overrides, downgrades or a manifest change:
+
+| Package | Previous | Updated |
+| --- | --- | --- |
+| @sanity/cli | 8.39.1 | 8.41.0 |
+| @sanity/workbench-cli | 2.23.0 | 2.24.0 |
+| @module-federation/vite | 1.25.1 | 1.25.4 |
+| @module-federation/dts-plugin | 2.9.4 | 2.9.7 |
+| ws in the dts-plugin chain | 8.21.3 | 8.23.1 |
+| skills | 1.10.1 | 1.11.0 |
+| tar in the skills chain | 7.5.24 | 8.1.8 |
+
+The affected node-html-parser/css-select/css-what chain was removed by the compatible
+parent updates. Tar and ws findings no longer appear in the final audit. Sanity
+remains 6.27.0 and both Studio React packages remain 19.3.1; an unrelated Sanity 7
+migration was not introduced. No new direct dependency was added.
+
+Clean Studio install passed (903 packages, audit separately), followed by typecheck,
+schema validation with zero errors/warnings and a local Studio build. Root lint,
+types, build and live parity passed; its full offline suite passed 183 tests after
+the transient run documented in [Quality](QUALITY.md). Root dependencies and
+application source did not change; its fresh full audit remains zero.
+
+| Final Studio audit measure | Result |
+| --- | --- |
+| Affected packages, including inherited findings | **16: 2 high, 14 moderate** |
+| Unique advisory IDs after deduplication by GHSA URL | **10: 4 high, 6 moderate** |
+| Remaining vulnerable leaf families | js-yaml, nested smol-toml, minimatch |
+| Audit command exit status | 1; remaining findings were not suppressed |
+
+### Exposure and reachability
+
+The portfolio is a static browser application whose root graph does not import
+Studio or its CLI. Anonymous CMS JSON follows the Sanity/Valibot/domain boundary;
+no path was identified from that JSON to the residual configuration parsers.
+This confines the identified exposure to developer/tooling workflows, without
+claiming that installing a package is harmless or that all CLI commands are safe.
+
+Node V8 execution coverage was captured separately during the **updated** Studio's
+`schema:validate` and `build` commands, including child/worker coverage:
+
+| Residual family / exact installed path | Input and relevant call site | Observed execution and limits |
+| --- | --- | --- |
+| js-yaml 3.13.1, `studio/node_modules/js-yaml` | @vercel/frameworks `readConfigFile()` calls `safeLoad()` for local YAML files; crafted configuration can reach prototype/CPU hazards. | Zero files from this vulnerable copy loaded in either observed workflow. Other framework/CLI commands and untrusted repositories were not exhaustively tested. |
+| smol-toml 1.5.2 under @vercel/frameworks | The same reader calls `parse()` for local TOML. Malformed or excessive input can consume CPU/resources. | Zero files from this vulnerable copy loaded in either workflow. The separate patched direct CLI copy does not fix the nested copy. |
+| minimatch 10.2.6, `studio/node_modules/minimatch` | Oclif PluginLoader matches dependency names against plugin patterns from package metadata. Input provenance matters for pattern amplification and escaping. | Six files loaded; `minimatch`/`matchOne` each ran 266 times per workflow. Standard reviewed metadata was used; no adversarial patterns were exercised. The escaping advisory's dangerous consumer behavior was not established in this path. |
+
+These observations establish exercised normal paths, not general unreachability or
+a proof of exploitability. No malicious archive/configuration payload was run.
+The earlier pre-update tar/ws investigation found archive extraction in skills and
+a federation WebSocket broker, but those vulnerable copies are now replaced.
+
+### Remaining constraints and unique inventory
+
+Fresh official registry metadata and installed manifests show CLI 8.41.0 still
+pins @vercel/frameworks **3.29.0**, whose js-yaml **3.13.1** and smol-toml **1.5.2**
+are exact pins. Latest checked frameworks **3.35.2** retains those leaf pins too.
+Oclif **4.14.0** is the newest checked release within its existing major-4 range
+and requires minimatch **^10.2.5**; the recorded minimatch fixes require a newer
+major. No compatible parent resolution removing these last three families was
+established. Repeating audit fix or forcing a downgrade is not remediation.
+
+| Leaf | Severity | Unique advisory |
+| --- | --- | --- |
+| js-yaml | moderate | [GHSA-mh29-5h37-fv8m](https://github.com/advisories/GHSA-mh29-5h37-fv8m) |
+| js-yaml | moderate | [GHSA-h67p-54hq-rp68](https://github.com/advisories/GHSA-h67p-54hq-rp68) |
+| js-yaml | high | [GHSA-52cp-r559-cp3m](https://github.com/advisories/GHSA-52cp-r559-cp3m) |
+| js-yaml | high | [GHSA-5p4m-2wfm-xmqj](https://github.com/advisories/GHSA-5p4m-2wfm-xmqj) |
+| js-yaml | high | [GHSA-2883-xcg3-v3hh](https://github.com/advisories/GHSA-2883-xcg3-v3hh) |
+| smol-toml | moderate | [GHSA-v3rj-xjv7-4jmq](https://github.com/advisories/GHSA-v3rj-xjv7-4jmq) |
+| smol-toml | high | [GHSA-7w5x-hrqm-74c2](https://github.com/advisories/GHSA-7w5x-hrqm-74c2) |
+| smol-toml | moderate | [GHSA-r4xh-jqrq-34v2](https://github.com/advisories/GHSA-r4xh-jqrq-34v2) |
+| minimatch | moderate | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) |
+| minimatch | moderate | [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) |
+
+Recommended handling: track compatible upstream parents, keep CLI configuration
+and plugin metadata reviewed, and avoid running framework detection against
+untrusted project configuration while the parser pins remain. Integration can be
+reviewed on the evidence of zero root findings and bounded observed tooling use,
+but owner acceptance of this residual risk is still required before merging.
+This assessment does not silently accept it on the owner's behalf. Raw audits,
+registry snapshots, coverage and screenshots remain ignored under
+`studio/.sanity/release-review/`; no credentials or generated bundles are committed.

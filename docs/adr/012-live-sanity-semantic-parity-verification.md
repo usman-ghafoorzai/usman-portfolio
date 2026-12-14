@@ -104,3 +104,8 @@ semantic parity, one shared fetch, an existing project slug, and a missing slug.
 No content or settings were changed. This establishes content-boundary health;
 the separate deployed browser check failed because the current Preview origin
 is not in Sanity CORS. See [Quality](../QUALITY.md) for the release status.
+
+The December 14 follow-up passed this same live test again. The owner-approved
+exact CORS changes resolved the stable Preview browser blocker, independently of
+the parity test. Counts, semantic rules, anonymous reads, shared-fetch and slug
+assertions were not changed. Current outcomes are in [Quality](../QUALITY.md).

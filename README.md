@@ -37,12 +37,14 @@ This portfolio presents my developer profile through interactive, project-based 
 
 Phase 1 Engineering Foundation and Phase 2.6 live CMS parity verification are complete. Phase 2.7 selects published Sanity content and was verified in a real Vercel Preview browser. Final Production release verification remains separate.
 
-The 2026-12-06 release review passed the local quality gate and live semantic parity.
-Release remains blocked by deployment configuration/CORS checks: Vercel Production
-still tracks `main`, while the integration target is `dev`, and the current CMS
-Preview origin is not allowed by Sanity. See the dated results in
-[Quality](docs/QUALITY.md#release-readiness-review---2026-12-06) and the exact
-[release actions](docs/CMS_OPERATIONS.md#release-readiness-review---2026-12-06).
+The 2026-12-14 follow-up verified public Vercel configuration, approved CORS changes,
+deployed CMS rendering, desktop/mobile filters and deferred Three.js. A controlled
+local production build also passed the disabled-Three.js browser check. PR #7
+remains a draft into `dev`; integration and the subsequent full `dev` -> `main`
+release require approval. Vercel Production continues to track `main`. See the
+current [quality evidence](docs/QUALITY.md#release-readiness-follow-up---2026-12-14),
+[Studio risk review](docs/DEPENDENCY_AUDIT.md#risk-based-follow-up---2026-12-14) and
+[release sequence](docs/CMS_OPERATIONS.md#release-readiness-review---2026-12-14).
 
 `src/main.tsx` is the composition root: its small bootstrap helper validates configuration and creates the published Sanity client and gateway. It calls `loadPortfolioContent(gateway)` and passes the resulting `PortfolioContent` snapshot to `PortfolioContentProvider` before rendering the UI. Feature components consume that snapshot through `usePortfolioContent`. CMS failures remain bootstrap failures; there is no automatic local fallback.
 

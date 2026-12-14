@@ -1,6 +1,65 @@
 # Quality
 
-## Release readiness review - 2026-12-06
+## Release readiness follow-up - 2026-12-14
+
+This section supersedes the initial configuration/browser blockers below. Studio
+security remediation is commit `8c71dbedf0d3239c5be76acf47599d47831cda40`. The deployed
+frontend tested at `f133655` has the same application source and root dependencies;
+the follow-up changes only Studio tooling and release documentation.
+
+| Check | Status | Result |
+| --- | --- | --- |
+| Root lint / typecheck / production build | PASS | Fresh Node 24.22.1 runs; understood 500 kB warnings remain. Entry 513,900 bytes; deferred 3D 887,453 bytes. |
+| Root offline suite | PASS | 183 passed, one opt-in live test deliberately skipped. See transient-failure record below. |
+| Read-only live Sanity parity | PASS | One fresh live test passed: anonymous published reads, runtime validation, mapping, expected counts, exact semantics, one fetch and cached existing/missing slug lookups. |
+| Root dependency audit | PASS | Fresh full audit: zero reported vulnerabilities. |
+| Updated Studio clean install | PASS | `npm ci --no-audit --foreground-scripts`: 903 packages added; audit performed separately. |
+| Updated Studio typecheck / schema validation / local build | PASS | All passed. Schema validation: zero errors and zero warnings. This was a local build, not a Studio deployment. |
+| Studio residual audit | FAIL | 16 affected packages (2 high, 14 moderate), representing 10 unique advisories (4 high, 6 moderate). Risk and constraints are detailed in Dependency audit. |
+| Public Vercel configuration | PASS | Owner's December 14 screenshot reveals `19bhyjyc` / `production` for both Production and Preview; the signed-in project dashboard independently confirms names/scopes. No values changed. |
+| Approved CORS policy | PASS | Exact Production and stable CMS Preview origins return 200 with exact allow-origin and no allow-credentials header. Removed obsolete origin returns 403. Authenticated Studio localhost preserved; no wildcard access. |
+| GitHub integration | REQUIRES APPROVAL | Draft PR #7 targets `dev`; no merge performed. Its normal CI includes root and Studio clean installs and checks. Verify the checks on the final PR head. |
+| Scheduled live health | BLOCKED | Workflow file is still absent from default branch `dev`; approved merge is needed before enabled-state/manual/scheduled verification. |
+| Production CMS acceptance | REQUIRES APPROVAL | Production remains on pre-foundation `main`; the separate full release and Production deployment are not authorized. |
+
+The first fresh full offline run overlapped a production build and hit the existing
+five-second timeout in the first bootstrap test, followed by three cleanup/render
+failures. The unchanged bootstrap file then passed all four tests in isolation;
+the unchanged full suite passed all 183 tests with the build idle. Resource
+contention is a plausible explanation, not a proved root cause. No timeout,
+assertion, validator, lint rule or production behavior was weakened.
+
+### Candidate browser matrix
+
+Real Chrome evidence was collected December 6 after CORS correction and completed
+December 14. This is independent of the Node test/build results.
+
+| Check | Status | Observed result |
+| --- | --- | --- |
+| Published CMS rendering | PASS | Hero, About, Projects and Current Work render. Browser resource inventory observes the public `19bhyjyc.apicdn.sanity.io` production query. No bootstrap/CORS error remains. |
+| Desktop navigation and links | PASS | About/Skills/Projects anchors, stack-selection scrolling and home navigation work. A project link opens the correct GitHub repository. All seven public project URLs returned HTTP 200; external links carry `noopener noreferrer`. No email was sent. |
+| Desktop/mobile six-stack filtering | PASS | Both layouts produced the same pairs below; Show all restores seven projects. FHIR cloud selection chooses Integration. Keyboard Enter activates Show all. |
+| Mobile content/layout | PASS | At 390 x 844, the CSS content viewport and scroll width both measured 375 px (scrollbar excluded). Hero, About, TechStack and Projects remain usable. December 14 completed Current Work through the final focus text; brand/home, next-section and scrolling work. |
+| Enabled 3D activation | PASS | Deployed candidate has zero decorative chunk requests/canvases initially; Skills activation produces one deferred chunk request and one canvas. Existing viewport gate remains effective. |
+| Disabled 3D runtime | PASS | Controlled local production build at `http://localhost:3333`, built with explicit public CMS config and `VITE_DISABLE_THREEJS=true`: scan reaches 100%, zero 3D requests, zero canvases, Backend returns the expected two projects and Show all restores seven. No deployment flag was changed. |
+| Application console errors | PASS | No CORS/bootstrap failure observed after correction. Default decorative mode retains Three.Clock deprecation and GPU shader warnings; storage errors originate in a Chrome extension and are mirrored against the page URL. The console is not claimed to be universally warning/error free. |
+
+| Stack | Actual visible project pair, desktop and mobile |
+| --- | --- |
+| Frontend | Krisefikser; Marketplace Full-Stack Project |
+| Backend | Healthcare Interoperability Showcase; Krisefikser |
+| Databases | Healthcare Interoperability Showcase; Marketplace Full-Stack Project |
+| Integration | Healthcare Interoperability Showcase; Network Programming Coursework |
+| Systems & Mobile | Mobile Application Development; C++ Coursework |
+| Workflow | Krisefikser; Marketplace Full-Stack Project |
+
+Screenshots and raw investigation output remain ignored under
+`studio/.sanity/release-review/`. Earlier localhost automation timeouts were
+resolved on December 14 using the normal browser API; no browser security barrier
+was bypassed. The pending release sequence is in
+[CMS operations](CMS_OPERATIONS.md#release-readiness-review---2026-12-14).
+
+## Initial release readiness review - 2026-12-06 (superseded)
 
 Started from clean `feat/cms-integration` at `f3c52b7`; fresh fetch confirmed 18
 commits ahead of `origin/dev` (`8bc8d56`) and zero behind, with 72 changed files.
@@ -64,10 +123,9 @@ automation navigation to the localhost candidate repeatedly timed out even thoug
 the server returned HTTP 200. Therefore local interaction and resource-timing smoke
 checks remain unverified too; neither successful build substitutes for them.
 
-See [CMS operations](CMS_OPERATIONS.md#release-readiness-review---2026-12-06) for
-the exact pending CORS changes, protected Vercel value verification, and the
-`main` versus `dev` release-path decision. No final Production CMS readiness is
-claimed. Merge, Production deployment/settings, and CORS cleanup await approval.
+These were the initial blockers. The current [CMS operations](CMS_OPERATIONS.md#release-readiness-review---2026-12-14)
+records the subsequently applied CORS changes, owner-verified environment values
+and approved branch strategy. Merge and Production deployment still await approval.
 
 ## Historical Phase 1 handoff
 
@@ -84,7 +142,7 @@ Approved baseline: `388784c4fe94d5ade5d47c8b1e16489d5763d9ac`.
 
 The former React lint violations have been resolved. The audit result is historical, not a new advisory check; see [Dependency audit](DEPENDENCY_AUDIT.md) for scope and the cross-platform lockfile correction.
 
-## Current Phase 2 quality state
+## Earlier Phase 2 acceptance evidence
 
 Phase 2.6 acceptance established 69 valid published portfolio documents, zero Studio
 validation errors/warnings, resolved public capability references, and live semantic

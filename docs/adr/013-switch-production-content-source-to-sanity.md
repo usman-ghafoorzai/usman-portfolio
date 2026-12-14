@@ -66,3 +66,19 @@ still serves pre-CMS `main` at `5a8b5f4`. See the dated [quality review](../QUAL
 and [operations release actions](../CMS_OPERATIONS.md) for the exact unapproved
 configuration changes and outstanding browser checks. No Production release or
 settings/content mutation is implied by the source decision or this review.
+
+## Approved operational follow-up - 2026-12-14
+
+After explicit owner approval, Production and the stable CMS branch Preview were
+added to CORS with credentials disabled; the removed Preview was reconfirmed 410
+before its obsolete origin was deleted. The authenticated Studio origin remained.
+The Preview now renders published content in a real browser. The owner supplied
+revealed Vercel values `19bhyjyc` / `production` for Production and Preview; no value
+was changed. The normal and controlled disabled-3D browser checks passed.
+
+The release strategy is CMS integration into `dev` first, followed by a separate
+full `dev` -> `main` release PR including the Phase 1 foundation. Preserve Vercel's
+`main` Production branch. Merge, Production deployment and content/environment
+mutations remain approval boundaries. See [CMS operations](../CMS_OPERATIONS.md)
+for the exact sequence and [Dependency audit](../DEPENDENCY_AUDIT.md) for residual
+Studio tooling risk. This operational evidence does not change source architecture.

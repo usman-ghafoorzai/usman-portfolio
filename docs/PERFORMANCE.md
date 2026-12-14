@@ -226,3 +226,21 @@ deployed CMS candidate fails bootstrap because its origin is absent from Sanity
 CORS; local browser automation also timed out. Current candidate browser activation
 timing and disabled-3D runtime behavior remain unverified. Earlier browser and
 attribution measurements above retain their original dates and scope.
+
+### Browser follow-up - 2026-12-14
+
+Approved CORS correction resolved the candidate bootstrap blocker. In actual Chrome
+resource inventory, the deployed candidate has no decorative 3D request or canvas
+at initial load; Skills viewport activation then produces one deferred chunk
+request and one canvas. A controlled local production build with explicit public
+CMS configuration and `VITE_DISABLE_THREEJS=true` reaches scan completion, requests
+no decorative chunk and creates no canvas, while filtering and Show all work.
+This closes the earlier disabled-mode/browser verification gap without changing
+deployment environment values or the source gates. The local server was stopped.
+
+Current Work also completed visibly on the mobile candidate at 390 x 844; its
+375 px content viewport and scroll width match after the scrollbar is excluded.
+The default decorative mode still reports Three.Clock deprecation and a GPU shader
+compiler warning. Chrome extension storage errors are recorded separately from
+application bootstrap behavior. No FCP/LCP, Web Vitals, CPU or latency improvement
+is claimed. December 14's root build reproduces the artifact sizes above.

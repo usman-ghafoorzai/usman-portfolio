@@ -128,43 +128,63 @@ where applicable) exists. Manage Preview origins deliberately; do not add broad
 `*.vercel.app` access as a shortcut. Credentials remain disabled for public portfolio
 reads. Node/CLI success does not establish browser CORS success.
 
-## Release readiness review - 2026-12-06
+## Release readiness review - 2026-12-14
 
-Read-only inspection of the signed-in Vercel and Sanity dashboards established:
+This follow-up supersedes the initial December 6 configuration blockers. The owner
+explicitly approved the three exact CORS changes below; they were applied on
+December 6 and anonymous response headers were reconfirmed on December 14.
 
 | Item | Status | Evidence / next action |
 | --- | --- | --- |
 | Production URL | PASS | `https://usmanghafoorzai.no` |
-| Production source | REQUIRES APPROVAL | Vercel tracks `main`, deployed at `5a8b5f4` (August 20). Merging the CMS PR into GitHub default `dev` will not update this Production deployment. Approve a release path before changing the production branch or promoting/deploying a release. |
-| Public variables | BLOCKED | `VITE_SANITY_PROJECT_ID` and `VITE_SANITY_DATASET` both exist as Config values for Production and Preview, updated September 24. Stored-value reveal requires owner passkey verification. Verify `19bhyjyc` / `production` for each environment; existence alone does not establish correctness. |
-| Build-time environment | REQUIRES APPROVAL | Any changed `VITE_*` value requires a new build/deployment. Production predates the recorded variable updates and CMS code, so a new approved CMS deployment is required. |
-| Current CMS Preview | FAIL | Latest reviewed deployment `BzGG4zqjdR84BhCUhizuWYQVYb27`, source `f3c52b7`, displays the accessible fatal bootstrap state. Both its immutable origin and stable branch alias receive Sanity HTTP 403 with no allow-origin header. |
+| Production source | REQUIRES APPROVAL | Preserve Vercel's `main` Production branch. Fetched `main` remains `5a8b5f4`, before Phase 1 and CMS. Merge CMS into `dev` only after approval, then prepare a separate full release PR from `dev` into `main`. |
+| Public variables | PASS | Owner-provided December 14 screenshot reveals `VITE_SANITY_PROJECT_ID=19bhyjyc` and `VITE_SANITY_DATASET=production`, each scoped to Production and Preview and updated September 24. The signed-in project dashboard independently confirms names/scopes; the revealed values were supplied by the owner. No value was changed. |
+| Build-time environment | REQUIRES APPROVAL | CORS changes do not require rebuilding. Any future changed `VITE_*` value does. The approved CMS release requires a new Production build because current `main` lacks the implementation. |
+| Stable CMS Preview | PASS | The approved branch alias renders published content. Its observed browser resource is `19bhyjyc.apicdn.sanity.io/v2026-09-22/data/query/production`; the public client has no token or authenticated-read configuration. Tested frontend source is `f133655`; follow-up changes affect only Studio tooling and documentation. |
 | Live content boundary | PASS | Anonymous published direct-API parity passes with one shared fetch and cached slug lookups. This does not resolve browser CORS. |
 | Scheduled health | BLOCKED | `sanity-live.yml` is absent from default branch `dev` and has no registered workflow/run at review time. Include it through the CMS PR; after approved merge, confirm enabled state and run it manually. |
 
-### Exact proposed CORS changes (not applied)
+### Approved CORS changes (applied)
 
-All additions below use **credentials disabled**. These changes require explicit
-owner approval before execution:
+Both additions have **credentials disabled**. No additional origin was changed.
 
 | Action | Exact origin | Reason |
 | --- | --- | --- |
-| Add | `https://usmanghafoorzai.no` | Actual Production origin; currently missing. |
-| Add | `https://usman-ghafoorzai-git-feat-cms-in-4cfd1b-usmangha-8980s-projects.vercel.app` | Stable CMS branch Preview alias; currently missing. Verify the final candidate here after approval. |
-| Delete | `https://usman-ghafoorzai-a4f0q1ws0-usmangha-8980s-projects.vercel.app` | The allowlisted deployment returns HTTP 410 Gone, explicitly removed by Vercel retention policy. |
+| Added | `https://usmanghafoorzai.no` | Anonymous probe: HTTP 200, exact allow-origin, no allow-credentials header. Production CMS browser acceptance awaits release. |
+| Added | `https://usman-ghafoorzai-git-feat-cms-in-4cfd1b-usmangha-8980s-projects.vercel.app` | Anonymous probe: HTTP 200, exact allow-origin, no allow-credentials header. Real browser rendering and interactions passed. |
+| Deleted | `https://usman-ghafoorzai-a4f0q1ws0-usmangha-8980s-projects.vercel.app` | Reconfirmed HTTP 410 before removal. Post-removal Origin probe returns 403 without an allow-origin header. |
 
 The existing `http://localhost:3333` origin permits credentials for authenticated
-Studio use; retain it. It is not a public frontend read origin. No wildcard origins
-or managed Studio origins were present. The latest immutable Preview origin
-`https://usman-ghafoorzai-fe78stcu5-usmangha-8980s-projects.vercel.app` is also missing;
-prefer the stable branch alias above instead of accumulating disposable origins.
+Studio use and was preserved; its probe still returns HTTP 200 with credentials
+allowed. No wildcard or managed Studio origins were present. The older immutable
+Preview origin `https://usman-ghafoorzai-fe78stcu5-usmangha-8980s-projects.vercel.app`
+is not allowlisted; use the stable branch alias instead of accumulating disposable origins.
 Do not add further domains without verifying their actual role.
 
-After the approved changes, complete the candidate desktop/mobile browser matrix
-in [Quality](QUALITY.md), verify the final Preview commit, then request approval
-for merge and a concrete Production release. Do not infer Production CMS success
-from the currently live pre-CMS site. No production deployment, environment edit,
-CORS mutation, or published content mutation was performed during this review.
+### Release sequence preserving `main`
+
+At reviewed frontend head `f133655`, the full `main` -> candidate comparison is
+43 commits across 123 files: 23 Phase 1 commits already in `dev`, plus 20 CMS/review
+commits. `main` is an ancestor, with no opposite-side commits. Include subsequent
+Studio security and evidence commits too; do not release only the CMS commits.
+
+1. Review [quality evidence](QUALITY.md) and [residual Studio risk](DEPENDENCY_AUDIT.md).
+   Obtain approval to merge draft PR #7 (`feat/cms-integration` -> `dev`).
+2. After that approved merge, verify fresh CI on `dev`, confirm its default-branch
+   Sanity live workflow is enabled, and run the read-only health check. Inspect the
+   actual integrated `dev` Preview URL. If its origin needs CORS, present that exact
+   origin for separate approval; the feature alias does not authorize other origins.
+3. Prepare a separate `dev` -> `main` release PR covering the entire Phase 1 and CMS
+   delta. Review the exact release head, CI, configuration and Preview evidence.
+4. Obtain approval for the release merge **and resulting Vercel Production deployment**.
+   Keep the Production branch as `main`; merging there can deploy automatically.
+5. Smoke-test the actual Production deployment after release. Published CMS content
+   and Production environment edits remain separately controlled.
+
+No merge, Production deployment, Production environment edit or published content
+mutation was performed. The only external settings mutations were the three
+approved CORS changes. See [Quality](QUALITY.md) for the candidate browser matrix,
+including the local production build with Three.js disabled.
 
 After release, review temporary Preview origins and retain only origins actually
 required. Production CORS review/cleanup belongs to the final Phase 2.8 release
