@@ -43,7 +43,7 @@ local production build also passed the disabled-Three.js browser check. PR #7
 remains a draft into `dev`; integration and the subsequent full `dev` -> `main`
 release require approval. Vercel Production continues to track `main`. See the
 current [quality evidence](docs/QUALITY.md#release-readiness-follow-up---2026-12-14),
-[Studio risk review](docs/DEPENDENCY_AUDIT.md#risk-based-follow-up---2026-12-14) and
+[dependency maintenance](docs/DEPENDENCY_AUDIT.md) and
 [release sequence](docs/CMS_OPERATIONS.md#release-readiness-review---2026-12-14).
 
 `src/main.tsx` is the composition root: its small bootstrap helper validates configuration and creates the published Sanity client and gateway. It calls `loadPortfolioContent(gateway)` and passes the resulting `PortfolioContent` snapshot to `PortfolioContentProvider` before rendering the UI. Feature components consume that snapshot through `usePortfolioContent`. CMS failures remain bootstrap failures; there is no automatic local fallback.
@@ -87,7 +87,9 @@ npm run preview
 
 The quality commands are unchanged. Normal tests run offline; live Sanity parity is explicitly opt-in, as documented in [ADR 012](docs/adr/012-live-sanity-semantic-parity-verification.md). GitHub Actions uses Node 24 and runs `npm ci → lint → typecheck → test → build` on pushes and pull requests. See [Quality](docs/QUALITY.md) for historical foundation checks.
 
-At the Phase 1 handoff, npm audit reported **0 known vulnerabilities**; this is a point-in-time result documented in [Dependency audit](docs/DEPENDENCY_AUDIT.md).
+Dependency maintenance and release verification are tracked in [Dependency maintenance](docs/DEPENDENCY_AUDIT.md).
+Fresh root and Studio audits both passed with zero reported vulnerabilities on
+2026-12-14, with clean Windows/Linux installations and regression checks.
 
 The 2026-12-06 production build emits an approximately **514 kB** minified JavaScript entry with the Sanity client and an approximately **887 kB** deferred decorative 3D chunk. Both exceed Vite's 500 kB warning threshold. See [Performance](docs/PERFORMANCE.md) for the dated artifact measurements and their limits.
 

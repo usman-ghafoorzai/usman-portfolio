@@ -2,20 +2,19 @@
 
 ## Release readiness follow-up - 2026-12-14
 
-This section supersedes the initial configuration/browser blockers below. Studio
-security remediation is commit `8c71dbedf0d3239c5be76acf47599d47831cda40`. The deployed
-frontend tested at `f133655` has the same application source and root dependencies;
-the follow-up changes only Studio tooling and release documentation.
+This section records browser and release verification. Dependency maintenance and
+fresh Windows/Linux verification completed on December 14. See
+[Dependency maintenance](DEPENDENCY_AUDIT.md).
 
 | Check | Status | Result |
 | --- | --- | --- |
+| Root and Studio dependency verification | PASS | Fresh clean installs, complete tree checks and full audits passed on Windows and Linux with Node 24. Both full audits reported zero vulnerabilities; the root production-only audit also passed. |
+| Updated regression suite | PASS | 191 tests passed on Windows and Linux: the original 183 plus eight dependency-verification tests. One opt-in live test deliberately skipped; read-only live parity passed separately. |
+| Authenticated Studio editing/publishing | BLOCKED | Local Studio renders its sign-in screen. An authenticated editor check and an approved isolated publish test remain; published production content must not be changed for verification. |
 | Root lint / typecheck / production build | PASS | Fresh Node 24.22.1 runs; understood 500 kB warnings remain. Entry 513,900 bytes; deferred 3D 887,453 bytes. |
 | Root offline suite | PASS | 183 passed, one opt-in live test deliberately skipped. See transient-failure record below. |
 | Read-only live Sanity parity | PASS | One fresh live test passed: anonymous published reads, runtime validation, mapping, expected counts, exact semantics, one fetch and cached existing/missing slug lookups. |
-| Root dependency audit | PASS | Fresh full audit: zero reported vulnerabilities. |
-| Updated Studio clean install | PASS | `npm ci --no-audit --foreground-scripts`: 903 packages added; audit performed separately. |
 | Updated Studio typecheck / schema validation / local build | PASS | All passed. Schema validation: zero errors and zero warnings. This was a local build, not a Studio deployment. |
-| Studio residual audit | FAIL | 16 affected packages (2 high, 14 moderate), representing 10 unique advisories (4 high, 6 moderate). Risk and constraints are detailed in Dependency audit. |
 | Public Vercel configuration | PASS | Owner's December 14 screenshot reveals `19bhyjyc` / `production` for both Production and Preview; the signed-in project dashboard independently confirms names/scopes. No values changed. |
 | Approved CORS policy | PASS | Exact Production and stable CMS Preview origins return 200 with exact allow-origin and no allow-credentials header. Removed obsolete origin returns 403. Authenticated Studio localhost preserved; no wildcard access. |
 | GitHub integration | REQUIRES APPROVAL | Draft PR #7 targets `dev`; no merge performed. Its normal CI includes root and Studio clean installs and checks. Verify the checks on the final PR head. |
@@ -53,8 +52,7 @@ December 14. This is independent of the Node test/build results.
 | Systems & Mobile | Mobile Application Development; C++ Coursework |
 | Workflow | Krisefikser; Marketplace Full-Stack Project |
 
-Screenshots and raw investigation output remain ignored under
-`studio/.sanity/release-review/`. Earlier localhost automation timeouts were
+Browser evidence and technical investigation records are retained privately outside the repository. Earlier localhost automation timeouts were
 resolved on December 14 using the normal browser API; no browser security barrier
 was bypassed. The pending release sequence is in
 [CMS operations](CMS_OPERATIONS.md#release-readiness-review---2026-12-14).
@@ -75,27 +73,18 @@ executable. Initial sandbox install failures were retried outside the sandbox.
 
 | Check | Status | Actual result |
 | --- | --- | --- |
-| Root `npm ci` | PASS | Clean install after compatible security updates; 279 packages added, 280 audited, zero reported vulnerabilities. |
 | `npm run lint` | PASS | Exit 0; no errors or warnings. |
 | `npm run typecheck` | PASS | Exit 0. |
 | `npm run test` | PASS | 183 passed; the one opt-in live test intentionally skipped. |
 | `npm run build` | PASS | Exit 0 with the understood 500 kB chunk-size warning; entry 513,900 bytes, deferred 3D 887,453 bytes. |
-| Studio `npm ci` | PASS | Final updated lockfile: 924 packages added using `--no-audit --foreground-scripts`, with audit run separately. The original lockfile also passed (898 packages) after a stalled attempt was stopped. |
 | Studio `npm run typecheck` | PASS | Exit 0. |
 | Studio `npm run schema:validate` | PASS | Zero schema errors and zero warnings after aligning React and React DOM at 19.3.1. The initial post-update mismatch (19.3.1 / 19.3.0) failed this extra check and was corrected before acceptance. |
 | `npm run test:live-sanity` | PASS | One live test passed before and after root dependency updates. Anonymous published content, validation, mapping, counts, exact parity, one shared fetch and cached present/missing slug lookups all passed. |
-| Root `npm audit --omit=dev --json` | PASS | Zero reported vulnerabilities after remediation. npm scope is not equivalent to browser reachability. |
-| Studio `npm audit --json` | FAIL | After compatible updates: 22 affected packages, 10 high and 12 moderate. Upstream constraints remain; see Dependency audit. No forced fix or override applied. |
 | Latest remote CI before changes | PASS | CMS `f3c52b7`: [run 36057998684](https://github.com/usman-ghafoorzai/usman-portfolio/actions/runs/36057998684), September 24. `dev`: [run 35596424983](https://github.com/usman-ghafoorzai/usman-portfolio/actions/runs/35596424983), September 21. These are historical runs, not validation of the new changes. |
 | Sanity live Actions workflow | BLOCKED | File exists on CMS branch but is absent from default `dev`; workflow lookup returns 404 and no live run is available. Approved integration is required before scheduled health can operate. |
 
-The production source and error behavior remain unchanged: published tokenless
-reads, Valibot validation at the boundary, domain-only mappings, passive provider,
-shared snapshot, and no local fallback. Compatible dependency fixes are recorded
-separately in [Dependency audit](DEPENDENCY_AUDIT.md). The first npm 11 lock-only
-update omitted optional WASM dependency metadata and failed `npm ci`; npm 10.9.2
-regenerated that metadata in an isolated directory, and the final npm 11 clean
-install passed. No test, validation rule, lint rule, or workflow was weakened.
+The production content boundaries and regression requirements remain unchanged.
+Detailed historical dependency investigation is maintained privately outside the repository.
 
 ### Actual browser results and remaining matrix
 
@@ -138,9 +127,9 @@ Approved baseline: `388784c4fe94d5ade5d47c8b1e16489d5763d9ac`.
 | Tests | 51/51 PASS |
 | Production build | PASS |
 | GitHub Actions | Green |
-| npm audit at handoff | 0 known vulnerabilities |
 
-The former React lint violations have been resolved. The audit result is historical, not a new advisory check; see [Dependency audit](DEPENDENCY_AUDIT.md) for scope and the cross-platform lockfile correction.
+The former React lint violations have been resolved. Historical dependency records
+are preserved privately; current policy is in [Dependency maintenance](DEPENDENCY_AUDIT.md).
 
 ## Earlier Phase 2 acceptance evidence
 
@@ -154,8 +143,7 @@ not a claim that final Production release checks have completed.
 Phase 2.8A adds a static accessible fatal bootstrap state and offline coverage of
 configuration, transport and validation failures. The original error is logged;
 technical diagnostics are not rendered, and there is no local content fallback.
-Root and Studio dependency audit results in [Dependency audit](DEPENDENCY_AUDIT.md)
-are historical and separate; no fresh audit is claimed here.
+Dependency maintenance is tracked separately in [Dependency maintenance](DEPENDENCY_AUDIT.md).
 
 ## Offline quality gate and CI
 
@@ -168,6 +156,11 @@ npm run typecheck
 npm run test
 npm run build
 ```
+
+CI uses `npm run verify:dependencies` for the install, complete dependency-tree and
+audit gate in each project. Detailed diagnostics remain outside the checkout and
+are not uploaded. Studio CI also validates schemas and builds locally, without
+deploying or publishing content.
 
 For an installed working tree, the quality gate is the four `npm run` commands above,
 followed by `cd studio`, `npm run typecheck`, and `cd ..`. Build with the intended

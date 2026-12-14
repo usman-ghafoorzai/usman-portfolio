@@ -80,5 +80,5 @@ The release strategy is CMS integration into `dev` first, followed by a separate
 full `dev` -> `main` release PR including the Phase 1 foundation. Preserve Vercel's
 `main` Production branch. Merge, Production deployment and content/environment
 mutations remain approval boundaries. See [CMS operations](../CMS_OPERATIONS.md)
-for the exact sequence and [Dependency audit](../DEPENDENCY_AUDIT.md) for residual
-Studio tooling risk. This operational evidence does not change source architecture.
+for the exact sequence and [Dependency maintenance](../DEPENDENCY_AUDIT.md) for the
+maintenance policy. This operational evidence does not change source architecture.

@@ -59,7 +59,7 @@ Production assets were served on fresh local QA origins with **`Cache-Control: n
 
 The existing 51 tests are retained. No heavily mocked unit test was added for a bundler/network boundary; build-graph and actual browser-request checks provide direct evidence instead.
 
-Final quality gate: `npm ci` passed; `npm audit --json` and `npm audit --omit=dev --json` both reported zero vulnerabilities; lint had zero errors/warnings; typecheck, all 51 tests and build passed. The final clean-install artifacts matched the measurements above. Package manifests, lockfile and Vite configuration remained unchanged.
+Final quality gate: `npm ci` passed; lint had zero errors/warnings; typecheck, all 51 tests and build passed. The final clean-install artifacts matched the measurements above. Package manifests, lockfile and Vite configuration remained unchanged.
 
 ## Remaining work
 
@@ -204,7 +204,7 @@ only this document and the fresh dependency-audit section changed.
 
 ## Release artifact check - 2026-12-06
 
-After compatible dependency security updates, Node 24.22.1 and Vite 8.4.1 produced:
+After dependency maintenance, Node 24.22.1 and Vite 8.4.1 produced:
 
 | Artifact | Minified bytes | Vite displayed gzip |
 | --- | ---: | ---: |

@@ -163,12 +163,14 @@ Do not add further domains without verifying their actual role.
 
 ### Release sequence preserving `main`
 
-At reviewed frontend head `f133655`, the full `main` -> candidate comparison is
-43 commits across 123 files: 23 Phase 1 commits already in `dev`, plus 20 CMS/review
-commits. `main` is an ancestor, with no opposite-side commits. Include subsequent
-Studio security and evidence commits too; do not release only the CMS commits.
+The full release must include the 23 Phase 1 commits already in `dev`, the CMS
+implementation and subsequent maintenance commits. Compare the exact chosen
+release head against `main`; do not release only the CMS commits. At review,
+`main` is an ancestor with no opposite-side commits.
 
-1. Review [quality evidence](QUALITY.md) and [residual Studio risk](DEPENDENCY_AUDIT.md).
+1. Complete [quality verification](QUALITY.md) and [dependency maintenance](DEPENDENCY_AUDIT.md).
+   Complete authenticated editor/publish verification in an approved isolated test
+   environment; do not change published production content for this check.
    Obtain approval to merge draft PR #7 (`feat/cms-integration` -> `dev`).
 2. After that approved merge, verify fresh CI on `dev`, confirm its default-branch
    Sanity live workflow is enabled, and run the read-only health check. Inspect the
@@ -252,6 +254,4 @@ changes to the parity baseline with reviewed CMS content changes. Future fixture
 retirement/reduction requires a reviewed decision after CMS operation is stable.
 
 For offline gates, opt-in integration checks and browser release smoke checks, see
-[Quality](QUALITY.md). Historical root/Studio dependency audit scopes and deferred
-Studio findings remain documented in [Dependency audit](DEPENDENCY_AUDIT.md);
-this handoff does not claim a fresh audit.
+[Quality](QUALITY.md). See [Dependency maintenance](DEPENDENCY_AUDIT.md) for the maintenance policy.

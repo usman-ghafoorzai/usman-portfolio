@@ -44,6 +44,11 @@ const portUiLayers = {
 export default defineConfig([
   globalIgnores(['dist', 'studio/**']),
   {
+    files: ['scripts/**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ['**/*.{js,jsx}'],
     extends: [
       js.configs.recommended,
